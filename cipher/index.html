@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MD0ACRpjtCBR78hb5oy0AvO253sRf91SLn/iAtnNduQ='; style-src 'sha256-nWyNz5SJtKzBkl/LXRwp7qDWYtT3VJnSd8Kxoda2yn8='; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cipher ha cambiado de dirección</title>
+<style>:root{color-scheme:light dark;--papel:#EAF1EC;--tinta:#12211F;--tinta2:#405954;--accion:#0A5C53;--sobre:#fff;--linea:#7F9A91}
+@media (prefers-color-scheme:dark){:root{--papel:#150B33;--tinta:#EEE9FF;--tinta2:#BDB3E0;--accion:#7FE3D0;--sobre:#150B33;--linea:#6E62A0}}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{min-height:100vh;display:grid;place-content:center;padding:24px;font:400 18px/1.5 system-ui,sans-serif;color:var(--tinta);background:var(--papel)}
+main{display:grid;gap:18px;justify-items:start;max-width:560px}h1{font-size:32px;line-height:1.15}h2{font-size:20px}p,li{color:var(--tinta2)}
+.b{display:inline-block;padding:13px 26px;font:600 18px/1.2 system-ui,sans-serif;color:var(--sobre);background:var(--accion);border:0;border-radius:8px;text-decoration:none;cursor:pointer}
+code{font-size:.95em;overflow-wrap:anywhere;color:var(--tinta)}ul{padding-left:20px;display:grid;gap:8px}section{display:grid;gap:12px;justify-items:start}
+#buzones .b{padding:9px 16px;font-size:16px;color:var(--tinta);background:none;border:1.5px solid var(--linea)}:focus-visible{outline:3px solid #B8456E;outline-offset:3px}</style>
+</head>
+<body>
+<main>
+  <h1>Cipher ha cambiado de dirección</h1>
+  <p>Ahora está en <code>https://cipher-cifrado.github.io/cipher/</code></p>
+  <a class="b" id="ir" href="https://cipher-cifrado.github.io/cipher/" rel="noreferrer">Ir a la dirección nueva</a>
+  <ul>
+    <li>Tus copias y sus claves siguen valiendo. En la dirección nueva, usa «Abrir una copia» una vez con cada una.</li>
+    <li>Si tenías la aplicación instalada, desinstálala e instálala desde allí.</li>
+  </ul>
+  <section id="buzones" hidden><h2>Llévate tus buzones</h2><p>Estaban guardados en este navegador, cifrados. Los necesitarás en la dirección nueva.</p><div id="lista"></div></section>
+  <p id="limpio" role="status" hidden>El acceso a tus carpetas que Cipher guardaba aquí ya está borrado.</p>
+</main>
+<script>(async () => {
+  const link = document.getElementById('ir');
+  if (/^#(m|para)=[A-Za-z0-9_-]+$/.test(location.hash)) link.href += location.hash; // un mensaje o un buzón que venía en el enlace
+  try { // los buzones que se guardaron aquí, cifrados, para poder llevárselos
+    const boxes = JSON.parse(localStorage.getItem('cipher.buzones')) || [];
+    for (const b of boxes) {
+      const button = document.createElement('button');
+      button.className = 'b';
+      button.textContent = 'Guardar «Buzón de ' + b.name + '»';
+      button.onclick = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([Uint8Array.from(atob(b.data), (c) => c.charCodeAt(0))]));
+        a.download = ('Buzón de ' + b.name).replace(/[<>:"|?*\\/]/g, '_') + '.enc';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      };
+      document.getElementById('lista').append(button);
+    }
+    document.getElementById('buzones').hidden = !boxes.length;
+  } catch (e) { /* no hay */ }
+  try { for (const r of await navigator.serviceWorker.getRegistrations()) if (new URL(r.scope).pathname === '/cipher/') await r.unregister(); } catch (e) { /* no hay */ }
+  try { await caches.delete('cipher'); } catch (e) { /* no hay */ }
+  await new Promise((done) => { try { const q = indexedDB.deleteDatabase('cipher'); q.onsuccess = q.onerror = q.onblocked = done; } catch (e) { done(); } }); // el acceso a las carpetas de las copias
+  document.getElementById('limpio').hidden = false;
+})();</script>
+</body>
+</html>
